@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Algebra 2 2023 regents exam</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Regents Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ==== GLOBAL ==== */
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      color: #2c3e50;
+    }
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+      padding: 40px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2 {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-family: "Quicksand", sans-serif;
+    }
+    p { line-height: 1.6; }
+
+    /* ==== SCREENS ==== */
+    .screen { display: none; animation: fadeIn 0.5s ease; }
+    .screen.active { display: block; }
+
+    /* ==== TIMER ==== */
+    #topBar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    #timer {
+      font-weight: bold;
+      font-size: 20px;
+      transition: color 0.3s;
+    }
+    #progressText {
+      font-size: 16px;
+      color: #555;
+    }
+    #progress {
+      width: 100%;
+      height: 12px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 15px 0 25px;
+    }
+    #progressBar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #27ae60, #2ecc71);
+      transition: width 1s linear, background 0.3s;
+    }
+
+    /* ==== QUESTIONS ==== */
+    .question {
+      margin: 25px 0;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+    .question:hover { transform: translateY(-3px); }
+    .question p {
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .answer {
+      display: block;
+      padding: 14px 18px;
+      margin: 8px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #f7faff;
+      border: 1px solid #dfe9f5;
+      transition: all 0.2s;
+    }
+    .answer:hover {
+      background: #e9f1ff;
+      border-color: #b0cfff;
+    }
+    .answer input { margin-right: 8px; }
+
+    /* ==== BUTTONS ==== */
+    button {
+      display: inline-block;
+      margin: 18px 5px;
+      padding: 16px 30px;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    button:active { transform: scale(0.96); }
+    button.full { width: 100%; }
+
+    /* ==== RESULTS ==== */
+    #scoreLine {
+      text-align: center;
+      font-size: 24px;
+      margin: 25px 0;
+      font-weight: bold;
+    }
+    .correct { color: #27ae60; font-weight: bold; }
+    .incorrect { color: #e74c3c; font-weight: bold; }
+    #details p {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* ==== MOBILE ==== */
+    @media (max-width: 600px) {
+      .container { padding: 25px; }
+      button { width: 100%; margin: 12px 0; }
+      #topBar { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Start Screen -->
+    <div id="start" class="screen active">
+      <h1>📘 Regents Quiz</h1>
+      <p>You will have <strong>60 minutes</strong> to complete the quiz. Good luck!</p>
+      <div style="text-align:center;">
+        <button id="btnStart" class="full">🚀 Start Quiz</button>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+      <div id="topBar">
+        <div id="progressText">Question 1 of 24</div>
+        <div id="timer">60:00</div>
+      </div>
+      <div id="progress"><div id="progressBar"></div></div>
+      <form id="quiz"></form>
+      <div style="text-align:center;">
+        <button id="btnSubmit" type="button" class="full">✅ Submit</button>
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results" class="screen">
+      <h2>🎉 Results</h2>
+      <div id="scoreLine"></div>
+      <div id="details"></div>
+      <div style="text-align:center;">
+        <button id="btnRetry" class="full">🔄 Retry</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/***********************
+ * QUESTIONS
+ ***********************/
+const questions = [{ question: "1) A group of high school students wanted to collect information on how many times per week students exercised. If they want the least biased results they should survey every fifth student at the school who is",
+    answers: {
+      a: "entering the gym",
+      b: "in the junior class",
+      c: "entering the library",
+      d: "entering the building"
+    },
+    correct: "d"
+  },
+  {
+    question: "2) Given x ≠ −3, which expression is equivalent to (2x^3 + 3x^2 − 4x + 5) / (x + 3)?",
+    answers: {
+      a: "2x^3 + 9x^2 + 23x + 74",
+      b: "2x^2 − 3x + 5 − 10/(x + 3)",
+      c: "2x^3 − 3x^2 + 5x − 10",
+      d: "2x^2 + 9x + 23 + 74/(x + 3)"
+    },
+    correct: "b"
+  },
+  {
+    question: "3) The table shows the food preferences of sports fans whose favorite sport is football or baseball. Football: Wings 14, Pizza 20, Hot Dogs 6. Baseball: Wings 6, Pizza 12, Hot Dogs 42. The probability that a fan prefers pizza given that the fan prefers football is",
+    answers: { a: "1/2", b: "1/5", c: "5/8", d: "13/25" },
+    correct: "a"
+  },
+  {
+    question: "4) If f(x) = 12x − 4, then the inverse function f⁻¹(x) is",
+    answers: {
+      a: "(x + 1) / 3",
+      b: "x/3 + 1",
+      c: "(x + 4) / 12",
+      d: "x/12 + 4"
+    },
+    correct: "c"
+  },
+  {
+    question: "5) The graph of a quadratic function is shown (see exam). When the graph of x + y = 4 is drawn on the same axes, one solution to this system is",
+    answers: { a: "(4, 0)", b: "(1, 5)", c: "(2, 2)", d: "(3, 1)" },
+    correct: "d"
+  },
+  {
+    question: "6) What is the solution of the exponential equation shown in the exam?",
+    answers: {
+      a: "x = log₃(28) − 4",
+      b: "x = −1",
+      c: "x = log(25) − 4",
+      d: "x = log(56)/log(6) − 4"
+    },
+    correct: "a"
+  },
+  {
+    question: "7) In a survey of people who recently bought a laptop, 45% said they were looking for a large screen, 31% said they were looking for a fast processor, and 58% said they wanted a large screen or a fast processor. What is the probability that the respondent wanted both?",
+    answers: { a: "76%", b: "14%", c: "77%", d: "18%" },
+    correct: "d"
+  },
+  {
+    question: "8) In the quadratic formula, b^2 − 4ac is called the discriminant. f(x) has discriminant 8, g(x) has discriminant −16. The graphs h(x) and j(x) are shown. Which functions have imaginary roots?",
+    answers: { a: "g(x) and h(x)", b: "g(x) and j(x)", c: "f(x) and h(x)", d: "f(x) and j(x)" },
+    correct: "b"
+  },
+  {
+    question: "9) The element Americium has a half-life of 25 minutes. Which expression models the amount after t minutes?",
+    answers: {
+      a: "A₀ · (1/2)^(t/25)",
+      b: "A₀ · (25)^(t/2)",
+      c: "25 · (1/2)^t",
+      d: "A₀ · (1/2)^(25t)"
+    },
+    correct: "a"
+  },
+  {
+    question: "10) Which function has the greatest y-intercept?",
+    answers: {
+      a: "f(x) = 4sin(2x)",
+      b: "g(x) = 3x^4 + 2x^3 + 7",
+      c: "h(x) = 5e^(2x) + 3",
+      d: "j(x) = 6log₂(3x + 4)"
+    },
+    correct: "d"
+  },
+  {
+    question: "11) The frog population in the U.S. decreases at 3.79% per year. A model P = 12,150(0.962)^t predicts population after t years. A model for decades is best represented by:",
+    answers: {
+      a: "P = 12,150(0.461)^d",
+      b: "P = 12,150(0.679)^d",
+      c: "P = 12,150(0.996)^d",
+      d: "P = 12,150(0.998)^d"
+    },
+    correct: "b"
+  },
+  {
+    question: "12) What is tanθ when sinθ = 2/5 and θ is in quadrant II?",
+    answers: { a: "-√21/5", b: "-√21/2", c: "-2/√21", d: "2/√21" },
+    correct: "c"
+  },
+  {
+    question: "13) A population is normally distributed with mean 23 and standard deviation 1.2. What percent is below 21?",
+    answers: { a: "0.05", b: "4.78", c: "8.29", d: "91.30" },
+    correct: "b"
+  },
+  {
+    question: "14) Audra models kindergarten enrollment with y = a(b)^x, x = years since 2015. There were 105 students in 2015. Which is true?",
+    answers: {
+      a: "a is positive, b is negative",
+      b: "a is negative, b is positive",
+      c: "Both a and b are positive",
+      d: "Both a and b are negative"
+    },
+    correct: "c"
+  },
+  {
+    question: "15) Solve √(3(x + 6)) = x.",
+    answers: { a: "{6, −3}", b: "{−6, 3}", c: "{6}", d: "{−3}" },
+    correct: "c"
+  },
+  {
+    question: "16) The George family borrows $45,000 at 6.75% annual interest. Using the loan formula, what is the monthly payment for 5 years?",
+    answers: { a: "$262.99", b: "$252.13", c: "$915.24", d: "$885.76" },
+    correct: "d"
+  },
+  {
+    question: "17) A retailer discounts items by 10% every Monday until sold. In how many weeks will a $50 item first cost under half price?",
+    answers: { a: "7", b: "6", c: "5", d: "4" },
+    correct: "a"
+  },
+  {
+    question: "18) The graph of f(x) is shown (see exam). In which interval is f(x) always positive?",
+    answers: { a: "(-2, 4)", b: "(0, 10)", c: "(-12, -5)", d: "(-10, 0)" },
+    correct: "d"
+  },
+  {
+    question: "19) If f(x) = (x^2 + 3x + 2)(x^2 − 4x + 3) and g(x) = x^2 − 9, how many real solutions are there to f(x) = g(x)?",
+    answers: { a: "1", b: "2", c: "6", d: "4" },
+    correct: "b"
+  },
+  {
+    question: "20) Which expression is a factor of x^4 − x^3 − 11x^2 + 5x + 30?",
+    answers: { a: "x + 2", b: "x − 2", c: "x + 5", d: "x − 5" },
+    correct: "a"
+  },
+  {
+    question: "21) The expression (x^2 + 6)/(x^2 + 4) is equivalent to",
+    answers: {
+      a: "6/4",
+      b: "1 + 10/(x^2 + 4)",
+      c: "1 − 2/(x^2 + 4)",
+      d: "1 + 2/(x^2 + 4)"
+    },
+    correct: "d"
+  },
+  {
+    question: "22) Stone Manufacturing: C(x) = 0.18x^3 + 0.02x^2 + 4x + 180. S(x) = 95.4 − 6x, R(x) = x·S(x). The profit R(x) − C(x) could be modeled by",
+    answers: {
+      a: "0.18x^3 + 6.02x^2 + 91.4x + 180",
+      b: "0.18x^3 − 5.98x^2 − 91.4x + 180",
+      c: "−0.18x^3 − 6.02x^2 + 91.4x − 180",
+      d: "0.18x^3 + 5.98x^2 + 99.4x + 180"
+    },
+    correct: "c"
+  },
+  {
+    question: "23) Which function is even?",
+    answers: {
+      a: "f(x) = x^3 + 2",
+      b: "f(x) = x^2 + 1",
+      c: "f(x) = |x + 2|",
+      d: "f(x) = sin(2x)"
+    },
+    correct: "b"
+  },
+  {
+    question: "24) The graph of a cubic polynomial p(x) is shown (see exam). If p(x) is written as a product of linear factors, which factor would appear twice?",
+    answers: { a: "x − 2", b: "x + 2", c: "x − 3", d: "x + 3" },
+    correct: "b"
+  } 
+
+];
+
+/***********************
+ * QUIZ LOGIC
+ ***********************/
+const DURATION_SECONDS = 60*60; // 60 minutes
+let remaining, interval;
+
+const startScreen = document.getElementById("start");
+const quizScreen = document.getElementById("quizScreen");
+const resultsScreen = document.getElementById("results");
+const timerEl = document.getElementById("timer");
+const progressBar = document.getElementById("progressBar");
+const quizForm = document.getElementById("quiz");
+const scoreLine = document.getElementById("scoreLine");
+const details = document.getElementById("details");
+const progressText = document.getElementById("progressText");
+
+document.getElementById("btnStart").onclick = startQuiz;
+document.getElementById("btnSubmit").onclick = submitQuiz;
+document.getElementById("btnRetry").onclick = () => location.reload();
+
+function startQuiz(){
+  startScreen.classList.remove("active");
+  quizScreen.classList.add("active");
+  buildQuiz();
+  remaining = DURATION_SECONDS;
+  updateTimer();
+  interval = setInterval(()=>{
+    remaining--; updateTimer();
+    if(remaining<=0){ clearInterval(interval); submitQuiz(true); }
+  },1000);
+}
+
+function buildQuiz(){
+  quizForm.innerHTML = "";
+  questions.forEach((q,i)=>{
+    const div = document.createElement("div");
+    div.className = "question";
+    div.innerHTML = `<p>${q.question}</p>` +
+      Object.keys(q.answers).map(letter =>
+        `<label class="answer"><input type="radio" name="q${i}" value="${letter}"> ${letter.toUpperCase()}: ${q.answers[letter]}</label>`
+      ).join("");
+    quizForm.appendChild(div);
+  });
+
+  // Set initial progress text
+  progressText.textContent = `Question 1 of ${questions.length}`;
+
+  // Update progress as user clicks
+  quizForm.addEventListener("change", ()=>{
+    const answered = [...quizForm.querySelectorAll("input:checked")].length;
+    progressText.textContent = `Question ${answered+1} of ${questions.length}`;
+  });
+}
+
+function updateTimer(){
+  const m = Math.floor(remaining/60), s = remaining%60;
+  timerEl.textContent = `${m}:${s<10?"0":""}${s}`;
+
+  // progress bar
+  const pct = (remaining / DURATION_SECONDS) * 100;
+  progressBar.style.width = pct + "%";
+
+  // timer colors
+  if(remaining <= 60){ // last minute
+    timerEl.style.color = "#c0392b";
+    progressBar.style.background = "linear-gradient(90deg, #e74c3c, #c0392b)";
+  } else if(remaining <= 5*60){
+    timerEl.style.color = "#e67e22";
+    progressBar.style.background = "linear-gradient(90deg, #f39c12, #e67e22)";
+  }
+}
+
+function submitQuiz(auto=false){
+  clearInterval(interval);
+  quizScreen.classList.remove("active");
+  resultsScreen.classList.add("active");
+  let score = 0;
+  details.innerHTML = "";
+  questions.forEach((q,i)=>{
+    const sel = (document.querySelector(`input[name=q${i}]:checked`)||{}).value;
+    if(sel === q.correct){
+      score++;
+      details.innerHTML += `<p class="correct">Q${i+1}: ✅ Correct</p>`;
+    } else {
+      details.innerHTML += `<p class="incorrect">Q${i+1}: ❌ Wrong (Correct: ${q.correct.toUpperCase()})</p>`;
+    }
+  });
+  scoreLine.textContent = `Your Score: ${score}/${questions.length}`;
+}
+</script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
